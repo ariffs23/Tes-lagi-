@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CAT TPP 2027</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #e67e22;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --flag: #b45309;
+      --flag-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-secondary:hover { background: #d1d5db; }
+
+    .btn-warning { background: var(--flag-bg); color: var(--flag); border: 1px solid #f59e0b; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+
+    .btn-outline-light {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .btn-outline-light:hover { background: rgba(255,255,255,0.22); }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-badge {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .q-status {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .q-text {
+      font-size: 1rem;
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .option-item:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .option-item.selected {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .option-item input {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .q-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-grid-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid #cbd5e1; }
+    .dot-ans { background: var(--primary); border-color: var(--primary); }
+    .dot-flag { background: var(--flag-bg); border-color: #f59e0b; }
+    .dot-cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .nav-btn {
+      padding: 7px 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .nav-btn.answered {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .nav-btn.flagged {
+      background: var(--flag-bg);
+      color: var(--flag);
+      border-color: #f59e0b;
+    }
+
+    .nav-btn.current {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .result-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .review-item.correct { border-left: 5px solid var(--success); }
+    .review-item.wrong { border-left: 5px solid var(--danger); }
+
+    .tag-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .tag-bad {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .explanation {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulasi CAT TPP 2027</h1>
+    <div class="header-meta">
+      <div class="timer-box" id="timer">Sisa Waktu: 60:00</div>
+      <button class="btn btn-outline-light" id="restartBtn" type="button">Ulangi Simulasi</button>
+    </div>
+  </header>
+
+  <main class="container" id="examView">
+    <section class="card">
+      <div class="q-top">
+        <div>
+          <span class="q-badge" id="qNumber">Soal 1</span>
+          <span class="q-status" id="qSavedStatus"> • Belum dijawab</span>
+        </div>
+        <button class="btn btn-warning" id="flagBtn" type="button">Tandai Soal</button>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="q-actions">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="prevBtn" type="button">Sebelumnya</button>
+          <button class="btn btn-primary" id="nextBtn" type="button">Selanjutnya</button>
+        </div>
+        <button class="btn btn-secondary" id="clearBtn" type="button">Hapus pilihan saya</button>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="nav-grid-title">Navigasi Soal (<span id="answeredCount">0</span>/<span id="totalCount">0</span> Dijawab)</div>
+      <div class="legend">
+        <span><i class="dot dot-ans"></i> Terjawab</span>
+        <span><i class="dot dot-flag"></i> Ditandai</span>
+        <span><i class="dot dot-cur"></i> Aktif</span>
+      </div>
+      <div class="nav-grid" id="navGrid"></div>
+      <button class="btn btn-danger" style="width:100%;" id="finishBtn" type="button">Selesai &amp; Lihat Nilai</button>
+    </aside>
+  </main>
+
+  <section class="container hidden" id="resultView" style="grid-template-columns: 1fr;">
+    <div class="card">
+      <h2>Hasil Simulasi CAT</h2>
+      <p style="color:var(--muted); margin-top:4px;">Rekapitulasi jawaban dan pembahasan ringkas berdasarkan konteks soal.</p>
+
+      <div class="result-summary">
+        <div class="stat-box">
+          <div class="num" id="scorePercent">0%</div>
+          <div>Nilai Akhir</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="correctCount" style="color:var(--success);">0</div>
+          <div>Jawaban Benar</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="wrongCount" style="color:var(--danger);">0</div>
+          <div>Jawaban Salah / Kosong</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="totalQuestionsStat">0</div>
+          <div>Total Soal</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="btn btn-primary" id="backToExamBtn" type="button">Kembali ke Soal</button>
+        <button class="btn btn-secondary" id="resetFromResultBtn" type="button">Mulai Ulang</button>
+      </div>
+
+      <div id="reviewContainer"></div>
+    </div>
+  </section>
+
+  <script>
+    const QUESTIONS = [
+      {
+        num: 1,
+        text: "Bacaan: Evaluasi Program Sanitasi Desa\nProgram sanitasi Desa Sehat dilaksanakan selama dua tahun. Persentase rumah tangga yang memiliki akses sanitasi layak meningkat dari 58% menjadi 72%. Meskipun demikian, sebagian dusun terpencil masih mengalami keterbatasan akses karena kondisi geografis dan biaya pembangunan.\n\nKesimpulan yang paling tepat berdasarkan bacaan tersebut adalah ....",
+        options: {
+          a: "Program menunjukkan kemajuan, tetapi pemerataan layanan masih diperlukan.",
+          b: "Program sanitasi desa telah berhasil menjangkau seluruh rumah tangga.",
+          c: "Keterbatasan geografis menunjukkan program sanitasi harus dihentikan.",
+          d: "Pemerataan sanitasi hanya dapat dilakukan melalui pembangunan jalan.",
+          e: "Peningkatan sanitasi membuktikan bahwa seluruh dusun memiliki akses setara."
+        },
+        answer: "a",
+        explanation: "Persentase naik dari 58% ke 72% (kemajuan), namun dusun terpencil masih terbatas sehingga pemerataan masih diperlukan."
+      },
+      {
+        num: 2,
+        text: "Pemerintah Desa Peduli telah memiliki daftar sementara keluarga calon penerima bantuan. Saat petugas melakukan pengecekan lapangan, ditemukan beberapa keluarga dalam daftar yang kondisi ekonominya sudah membaik. Sebaliknya, terdapat rumah tangga miskin yang belum terdata. Hasil pemeriksaan kemudian diperbaiki dan dibawa untuk dibahas dalam Musyawarah Desa.\n\nPrinsip utama yang tercermin dalam kegiatan tersebut adalah ....",
+        options: {
+          a: "Pemutakhiran data dan musyawarah membantu memastikan bantuan diberikan secara tepat.",
+          b: "Pemeriksaan lapangan tidak diperlukan apabila daftar administratif telah tersedia.",
+          c: "Daftar awal penerima bantuan sebaiknya langsung disahkan tanpa pemeriksaan ulang.",
+          d: "Penerima bantuan periode sebelumnya harus tetap diprioritaskan tanpa penilaian baru.",
+          e: "Keputusan bantuan dapat ditetapkan secara administratif tanpa melibatkan masyarakat."
+        },
+        answer: "a",
+        explanation: "Verifikasi/pemutakhiran lapangan dan pembahasan melalui Musyawarah Desa menjaga ketepatan sasaran dan partisipasi."
+      },
+      {
+        num: 3,
+        text: "Analogi Pemetaan dan Informasi Spasial\nPetugas desa melakukan pemetaan lokasi yang berpotensi mengalami genangan untuk menghasilkan informasi kerawanan banjir. Jika kegiatan serupa dilakukan terhadap ketersediaan air minum rumah tangga, hasil yang paling sesuai adalah ....\n\nPemetaan Wilayah Banjir : Peta Risiko = Pemetaan Pelayanan Air Minum : ....",
+        options: {
+          a: "Rincian anggaran pemeliharaan jaringan air minum desa.",
+          b: "Rencana pengadaan perlengkapan distribusi air minum.",
+          c: "Peta persebaran rumah tangga yang belum terlayani.",
+          d: "Daftar biaya pengoperasian instalasi air minum desa.",
+          e: "Susunan petugas pengelola fasilitas air minum desa."
+        },
+        answer: "c",
+        explanation: "Pemetaan spasial menghasilkan peta kondisi/persebaran wilayah atau sasaran layanan."
+      },
+      {
+        num: 4,
+        text: "Pemerintah desa menggunakan hasil pemetaan potensi usaha sebagai landasan merancang kegiatan ekonomi BUM Desa. Apabila hubungan tersebut diterapkan pada pendataan keluarga prasejahtera, hasil pendataan seharusnya digunakan untuk....\n\nIdentifikasi Potensi Usaha : Perencanaan BUM Desa = Identifikasi Keluarga Prasejahtera : ....",
+        options: {
+          a: "Penentuan jadwal pemeliharaan sarana pelayanan desa.",
+          b: "Penyusunan daftar sasaran penerima bantuan masyarakat.",
+          c: "Pengawasan terhadap pekerjaan pembangunan fasilitas desa.",
+          d: "Penyusunan inventaris tanah dan bangunan milik desa.",
+          e: "Perhitungan nilai pendapatan operasional usaha desa."
+        },
+        answer: "b",
+        explanation: "Pendataan keluarga prasejahtera menjadi dasar penentuan sasaran bantuan/perlindungan sosial masyarakat."
+      },
+      {
+        num: 5,
+        text: "Dalam penyusunan program pembangunan desa, pemetaan potensi ekonomi menjadi dasar perencanaan pengembangan usaha desa. Hubungan yang setara dengan pernyataan tersebut adalah:\n\nPemetaan Potensi Desa : Perencanaan Usaha BUM Desa = Pendataan Keluarga Miskin : ....",
+        options: {
+          a: "Penyusunan inventarisasi kekayaan milik desa.",
+          b: "Penyusunan laporan realisasi anggaran desa.",
+          c: "Penghitungan pendapatan usaha pemerintah desa.",
+          d: "Pengawasan pelaksanaan pembangunan fisik desa.",
+          e: "Penetapan sasaran program bantuan sosial desa."
+        },
+        answer: "e",
+        explanation: "Pendataan keluarga miskin menjadi dasar penetapan sasaran bantuan sosial/pemberdayaan."
+      },
+      {
+        num: 6,
+        text: "Bacaan: Evaluasi Pelatihan UMKM Desa\nSebanyak 50 pelaku usaha mikro mengikuti pelatihan pengolahan hasil pertanian. Setelah enam bulan, 40 peserta telah menguasai teknik produksi, tetapi hanya 12 peserta yang mengalami peningkatan penjualan. Evaluasi menemukan bahwa sebagian besar peserta masih kesulitan mengakses pasar dan mengembangkan kemasan produk.\n\nKesimpulan paling kuat berdasarkan informasi tersebut adalah ....",
+        options: {
+          a: "Sebagian besar peserta tidak memperoleh pengetahuan setelah mengikuti pelatihan.",
+          b: "Peningkatan keterampilan perlu diikuti dukungan pemasaran dan pengembangan produk.",
+          c: "Keberhasilan program cukup dinilai berdasarkan jumlah peserta yang hadir.",
+          d: "Pelatihan pengolahan hasil pertanian tidak memberikan manfaat bagi pelaku usaha.",
+          e: "Keterampilan produksi terbukti tidak memiliki hubungan dengan pengembangan usaha."
+        },
+        answer: "b",
+        explanation: "Mayoritas menguasai produksi (40/50), namun penjualan rendah karena hambatan akses pasar dan kemasan."
+      },
+      {
+        num: 7,
+        text: "Bacaan: Analisis Kondisi Ekonomi Petani\nSebanyak 450 keluarga petani di Desa Suka Hasil menanam jagung dan sayuran. Hasil pertanian selama dua tahun terakhir meningkat 15%, sedangkan rata-rata pendapatan petani hanya bertambah 2%. Kondisi ini berkaitan dengan mahalnya distribusi, kurangnya tempat penyimpanan, dan lemahnya kemampuan petani menentukan harga jual.\n\nIntervensi pemberdayaan ekonomi yang paling sesuai dengan kondisi tersebut adalah ....",
+        options: {
+          a: "Memperluas lahan pertanian tanpa memperbaiki biaya distribusi dan sistem penjualan.",
+          b: "Mengurangi aktivitas kelompok petani untuk menekan pengeluaran organisasi usaha.",
+          c: "Memusatkan pembiayaan pembangunan pada penyediaan fasilitas kantor pemerintah desa.",
+          d: "Menambah produksi pertanian tanpa memperbaiki jaringan pemasaran yang digunakan.",
+          e: "Memperbaiki penanganan pascapanen serta memperkuat akses pasar dan posisi tawar petani."
+        },
+        answer: "e",
+        explanation: "Masalah utama terletak pada penyimpanan/pascapanen, biaya distribusi, dan posisi tawar harga."
+      },
+      {
+        num: 8,
+        text: "Program peningkatan sanitasi di Desa Bersih telah berjalan selama dua tahun. Persentase rumah tangga dengan fasilitas sanitasi layak meningkat dari 55% menjadi 70%. Akan tetapi, beberapa wilayah yang jauh dari pusat desa belum memperoleh pelayanan memadai karena kesulitan akses dan biaya pembangunan.\n\nKesimpulan yang paling didukung bacaan adalah ....",
+        options: {
+          a: "Peningkatan akses menunjukkan bahwa seluruh rumah tangga sudah memperoleh pelayanan.",
+          b: "Masalah pemerataan fasilitas sanitasi hanya dapat diselesaikan dengan pembangunan jalan.",
+          c: "Keterbatasan kondisi wilayah menjadi alasan untuk menghentikan pengembangan sanitasi.",
+          d: "Cakupan sanitasi mengalami perbaikan, tetapi kesenjangan antarlokasi belum teratasi.",
+          e: "Peningkatan cakupan membuktikan bahwa seluruh dusun telah memiliki akses sanitasi setara."
+        },
+        answer: "d",
+        explanation: "Ada kenaikan cakupan (55% ke 70%), tetapi ketimpangan antarwilayah/dusun jauh masih ada."
+      },
+      {
+        num: 9,
+        text: "Bacaan: Penetapan Penerima Bantuan\nPemerintah Desa Harapan menerima daftar awal calon penerima bantuan dari hasil pendataan. Setelah dilakukan pemeriksaan lapangan, ditemukan sejumlah keluarga yang kondisi ekonominya telah membaik, sementara beberapa keluarga miskin belum tercatat. Pemerintah desa kemudian melakukan pemutakhiran data dan membawa hasilnya ke Musyawarah Desa.\n\nMakna yang paling tepat dari proses tersebut adalah....",
+        options: {
+          a: "Pemeriksaan lapangan tidak diperlukan apabila daftar administratif tersedia.",
+          b: "Validasi dan musyawarah diperlukan agar penetapan penerima lebih tepat sasaran.",
+          c: "Penetapan penerima bantuan dapat dilakukan tanpa keterlibatan masyarakat.",
+          d: "Data penerima bantuan seharusnya ditetapkan berdasarkan daftar awal saja.",
+          e: "Setiap keluarga yang pernah menerima bantuan wajib selalu menerima kembali."
+        },
+        answer: "b",
+        explanation: "Validasi faktual dan musyawarah memastikan data akurat dan tepat sasaran."
+      },
+      {
+        num: 10,
+        text: "Bacaan: Transparansi Anggaran Desa\nKetentuan publikasi fokus penggunaan Dana Desa mengharuskan pemerintah desa menyediakan informasi yang mudah diakses masyarakat. Informasi publikasi paling sedikit memuat nama kegiatan, lokasi kegiatan, dan besaran anggaran. Publikasi dapat dilakukan melalui sistem informasi desa atau media lain di ruang publik.\n\nSebuah desa memasang papan informasi yang hanya mencantumkan nama kegiatan dan lokasi, tetapi tidak menyebutkan anggarannya.\n\nBerdasarkan bacaan, penilaian paling tepat terhadap publikasi tersebut adalah ....",
+        options: {
+          a: "Publikasi telah memenuhi ketentuan karena nama kegiatan sudah dicantumkan.",
+          b: "Publikasi tidak memerlukan angka anggaran apabila kegiatan telah dilaksanakan.",
+          c: "Publikasi dapat dianggap lengkap apabila diketahui oleh perangkat desa saja.",
+          d: "Publikasi belum memenuhi kelengkapan informasi minimum yang dipersyaratkan."
+        },
+        answer: "d",
+        explanation: "Informasi minimum wajib memuat nama kegiatan, lokasi kegiatan, dan besaran anggaran."
+      },
+      {
+        num: 11,
+        text: "Sebelum program peningkatan pendapatan masyarakat dilaksanakan, Desa Cemerlang mempunyai 200 rumah tangga yang tergolong miskin. Setelah satu tahun pelaksanaan program, jumlah rumah tangga miskin tercatat sebanyak 154.\n\nBerapa persentase penurunan jumlah rumah tangga miskin dari kondisi awal?",
+        options: {
+          a: "24%",
+          b: "25%",
+          c: "20%",
+          d: "21%",
+          e: "23%"
+        },
+        answer: "e",
+        explanation: "Penurunan = 200 - 154 = 46 rumah tangga. Persentase = (46 / 200) × 100% = 23%."
+      },
+      {
+        num: 12,
+        text: "Persentase Penurunan Rumah Tangga Miskin\nData awal Desa Sejahtera menunjukkan terdapat 240 rumah tangga miskin. Setelah pendampingan ekonomi masyarakat berlangsung selama setahun, jumlah tersebut berkurang menjadi 186 rumah tangga.\n\nBerapakah persentase pengurangan rumah tangga miskin dibandingkan jumlah pada awal program?",
+        options: {
+          a: "20,0%",
+          b: "22,5%",
+          c: "24,5%",
+          d: "25,0%",
+          e: "27,5%"
+        },
+        answer: "b",
+        explanation: "Pengurangan = 240 - 186 = 54 rumah tangga. Persentase = (54 / 240) × 100% = 22,5%."
+      },
+      {
+        num: 13,
+        text: "Analisis Proporsi Upah Tenaga Kerja Lokal\nPembangunan saluran pertanian Desa Sejahtera menggunakan anggaran Rp480.000.000. Dari nilai proyek tersebut, 35% diperuntukkan bagi upah tenaga kerja, dan 60% dari anggaran upah diterima oleh pekerja lokal.\n\nBerapakah proporsi total anggaran proyek yang menjadi pendapatan tenaga kerja setempat?",
+        options: {
+          a: "18%",
+          b: "28%",
+          c: "24%",
+          d: "21%",
+          e: "35%"
+        },
+        answer: "d",
+        explanation: "Proporsi = 35% × 60% = 0,35 × 0,60 = 0,21 atau 21% dari total anggaran proyek."
+      },
+      {
+        num: 14,
+        text: "Evaluasi Capaian Program Pemberdayaan\nProgram pelatihan pengelolaan usaha produktif menargetkan 160 peserta. Hingga akhir tahun, sebanyak 132 peserta telah menyelesaikan seluruh tahapan pelatihan.\n\nBerapa persentase realisasi capaian peserta dibandingkan target?",
+        options: {
+          a: "90,0%",
+          b: "82,5%",
+          c: "85,0%",
+          d: "87,5%",
+          e: "80,0%"
+        },
+        answer: "b",
+        explanation: "Realisasi = (132 / 160) × 100% = 82,5%."
+      },
+      {
+        num: 15,
+        text: "Analisis Tabel Akses Air Bersih\nHasil pemantauan akses air bersih di Desa Harapan Baru disajikan sebagai berikut:\n- Dusun Timur: 80 KK | KK terlayani air bersih: 56\n- Dusun Tengah: 120 KK | KK terlayani air bersih: 90\n- Dusun Barat: 100 KK | KK terlayani air bersih: 79\n\nBerapa persentase seluruh keluarga di desa tersebut yang telah memiliki akses pelayanan air bersih?",
+        options: {
+          a: "72%",
+          b: "74%",
+          c: "75%",
+          d: "80%",
+          e: "78%"
+        },
+        answer: "c",
+        explanation: "Total KK = 80 + 120 + 100 = 300. Total KK terlayani = 56 + 90 + 79 = 225. Persentase = (225 / 300) × 100% = 75%."
+      },
+      {
+        num: 16,
+        text: "Penurunan Relatif Prevalensi Stunting\nHasil pengukuran di Desa Bersih memperlihatkan bahwa prevalensi stunting balita berkurang dari 30% menjadi 24% selama satu periode evaluasi.\n\nJika menggunakan prevalensi awal sebagai pembanding, berapa persentase penurunan relatif yang terjadi?",
+        options: {
+          a: "6%",
+          b: "16%",
+          c: "24%",
+          d: "20%",
+          e: "25%"
+        },
+        answer: "d",
+        explanation: "Penurunan relatif = ((30% - 24%) / 30%) × 100% = (6 / 30) × 100% = 20%."
+      },
+      {
+        num: 17,
+        text: "Analisis Sisa Anggaran Kegiatan Desa\nDesa Mandiri mengalokasikan Rp180.000.000 untuk pembangunan fasilitas pelayanan masyarakat. Hingga akhir triwulan ketiga, realisasi keuangan mencapai 65% dari anggaran.\n\nBerapa sisa anggaran yang belum direalisasikan?",
+        options: {
+          a: "Rp54.000.000",
+          b: "Rp72.000.000",
+          c: "Rp63.000.000",
+          d: "Rp81.000.000",
+          e: "Rp90.000.000"
+        },
+        answer: "c",
+        explanation: "Sisa persentase = 100% - 65% = 35%. Sisa anggaran = 35% × Rp180.000.000 = Rp63.000.000."
+      },
+      {
+        num: 18,
+        text: "Persentase Penurunan Kemiskinan\nPada awal tahun, Desa Harapan memiliki 160 rumah tangga miskin. Setelah program pemberdayaan ekonomi berjalan satu tahun, jumlah rumah tangga miskin menjadi 124.\n\nBerapakah persentase penurunan rumah tangga miskin dibandingkan kondisi awal?",
+        options: {
+          a: "25,0%",
+          b: "20,0%",
+          c: "24,0%",
+          d: "27,5%",
+          e: "22,5%"
+        },
+        answer: "e",
+        explanation: "Penurunan = 160 - 124 = 36. Persentase = (36 / 160) × 100% = 22,5%."
+      },
+      {
+        num: 19,
+        text: "Batas Dana Operasional Pemerintah Desa\nBerdasarkan ketentuan perhitungan dalam soal, anggaran operasional pemerintah desa dibatasi maksimal 3% dari Dana Desa reguler. Desa Membangun menerima Rp1.050.000.000 sebagai Dana Desa reguler dan Rp250.000.000 sebagai alokasi tersendiri untuk Koperasi Desa Merah Putih.\n\nBerapa batas tertinggi anggaran operasional pemerintah desa berdasarkan pagu Dana Desa reguler?",
+        options: {
+          a: "Rp25.500.000",
+          b: "Rp30.000.000",
+          c: "Rp39.000.000",
+          d: "Rp33.000.000",
+          e: "Rp31.500.000"
+        },
+        answer: "e",
+        explanation: "3% × Rp1.050.000.000 = Rp31.500.000."
+      },
+      {
+        num: 20,
+        text: "Analisis Proporsi Upah Tenaga Kerja Lokal\nDesa Produktif menganggarkan Rp360.000.000 untuk pekerjaan saluran irigasi. Dari anggaran tersebut, 40% dialokasikan untuk upah tenaga kerja. Sebanyak 75% dari keseluruhan anggaran upah dibayarkan kepada pekerja yang berasal dari desa setempat.\n\nBerapakah persentase anggaran proyek yang diterima pekerja lokal?",
+        options: {
+          a: "20%",
+          b: "28%",
+          c: "25%",
+          d: "15%",
+          e: "30%"
+        },
+        answer: "e",
+        explanation: "40% × 75% = 30% dari total anggaran proyek."
+      },
+      {
+        num: 21,
+        text: "Logika Persyaratan Penerima Bantuan\nDalam prosedur simulasi bantuan Desa Tunas, keluarga calon penerima harus memenuhi dua persyaratan, yaitu dinyatakan layak berdasarkan pemeriksaan kondisi ekonomi dan memperoleh persetujuan melalui Musyawarah Desa.\n\nKeluarga Budi sudah dinyatakan layak setelah verifikasi lapangan. Namun, usulan mengenai keluarganya belum pernah dibahas dalam Musyawarah Desa.\n\nBerdasarkan aturan tersebut, kesimpulan yang paling tepat adalah ....",
+        options: {
+          a: "Keluarga Budi belum dapat ditetapkan karena masih ada persyaratan yang belum dipenuhi.",
+          b: "Keluarga Budi harus dinyatakan tidak layak karena belum memperoleh keputusan musyawarah.",
+          c: "Keluarga Budi telah berhak memperoleh bantuan karena pemeriksaan ekonomi sudah selesai.",
+          d: "Keluarga Budi otomatis menjadi penerima setelah hasil verifikasi diserahkan kepada perangkat.",
+          e: "Keluarga Budi dapat ditetapkan tanpa musyawarah berdasarkan hasil pemeriksaan lapangan."
+        },
+        answer: "a",
+        explanation: "Kedua syarat harus terpenuhi; persetujuan Musyawarah Desa belum dilakukan."
+      },
+      {
+        num: 22,
+        text: "Deduksi Logis Pemeriksaan Hasil Pembangunan\nPerhatikan aturan simulasi pemeriksaan proyek Desa Sejahtera berikut:\n• Kegiatan pembangunan yang dinyatakan tuntas harus sudah melalui pemeriksaan fisik.\n• Setiap kegiatan yang telah diperiksa secara fisik mempunyai laporan hasil pemeriksaan.\n• Pekerjaan pembangunan jalan lingkungan dinyatakan tuntas.\n\nPernyataan yang dapat dipastikan benar adalah ....",
+        options: {
+          a: "Pekerjaan jalan lingkungan dapat dinyatakan tuntas tanpa melalui pemeriksaan fisik.",
+          b: "Setiap kegiatan yang mempunyai laporan pemeriksaan pasti telah dibayar seluruhnya.",
+          c: "Setiap kegiatan yang telah diperiksa pasti langsung ditetapkan sebagai pekerjaan selesai.",
+          d: "Pekerjaan jalan lingkungan mempunyai laporan hasil pemeriksaan fisik.",
+          e: "Pembangunan jalan lingkungan belum memerlukan dokumen pemeriksaan fisik."
+        },
+        answer: "d",
+        explanation: "Tuntas → melalui pemeriksaan fisik → mempunyai laporan hasil pemeriksaan fisik."
+      },
+      {
+        num: 25,
+        text: "Penalaran Silogisme Program Desa\nPerhatikan premis berikut:\n• Semua program yang didanai dari tabungan kelompok wajib dilaporkan setiap bulan.\n• Sebagian kegiatan pengolahan hasil pertanian didanai dari tabungan kelompok.\n\nBerdasarkan kedua premis tersebut, kesimpulan yang sah adalah ....",
+        options: {
+          a: "Sebagian kegiatan yang dilaporkan bulanan tidak menggunakan dana kelompok.",
+          b: "Sebagian kegiatan pengolahan hasil pertanian wajib dilaporkan setiap bulan.",
+          c: "Tidak ada kegiatan pengolahan pertanian yang dibiayai dari sumber lain.",
+          d: "Seluruh kegiatan yang dilaporkan setiap bulan merupakan kegiatan pertanian.",
+          e: "Seluruh kegiatan pengolahan hasil pertanian wajib dilaporkan setiap bulan."
+        },
+        answer: "b",
+        explanation: "Sebagian kegiatan pengolahan hasil pertanian termasuk program yang didanai tabungan kelompok sehingga wajib dilaporkan tiap bulan."
+      },
+      {
+        num: 30,
+        text: "Urutan Tahapan Perencanaan & Penganggaran Desa\nPemerintah Desa Karya Mandiri sedang menyusun penganggaran untuk tahun berikutnya.\nKode tahapan:\n1: Pencermatan pagu indikatif dan penyusunan rancangan RKP Desa\n2: Musrenbang Desa untuk pembahasan rancangan RKP Desa\n3: Penetapan APB Desa\n4: Musyawarah Dusun untuk menghimpun aspirasi warga\n5: Penetapan RKP Desa melalui Peraturan Desa\n6: Pembentukan Tim Penyusun RKP Desa\n7: Musyawarah Desa perencanaan awal\n\nMusyawarah Dusun dilaksanakan sebelum Musyawarah Desa perencanaan awal; tim penyusun dibentuk setelah musyawarah awal; pencermatan pagu & penyusunan rancangan oleh tim, lalu Musrenbang Desa, penetapan RKP Desa, lalu penetapan APB Desa. Dalam pelaksanaannya, pembentukan Tim Penyusun RKP Desa mengalami keterlambatan. Urutan kegiatan dan konsekuensi keterlambatan yang paling tepat adalah ....",
+        options: {
+          a: "Urutan 4-7-1-6-2-5-3; pencermatan pagu dapat diselesaikan sebelum tim penyusun dibentuk.",
+          b: "Urutan 4-7-6-1-5-2-3; penetapan RKP Desa dapat dilakukan sebelum pembahasan Musrenbang Desa.",
+          c: "Urutan 4-7-6-1-2-3-5; APB Desa dapat ditetapkan sebelum pengesahan dokumen RKP Desa.",
+          d: "Urutan 4-7-6-1-2-5-3; keterlambatan pembentukan tim menghambat pencermatan dan tahapan berikutnya.",
+          e: "Urutan 4-6-7-1-2-5-3; keterlambatan tim tidak memengaruhi musyawarah perencanaan awal."
+        },
+        answer: "d",
+        explanation: "Urutan yang tepat adalah 4 → 7 → 6 → 1 → 2 → 5 → 3, dan keterlambatan pembentukan tim menghambat penyusunan rancangan serta tahapan lanjutan."
+      },
+      {
+        num: 32,
+        text: "Desa Bahagia memiliki gedung masyarakat untuk kegiatan adat, pendidikan, dan pelayanan sosial. Dua kelompok warga berbeda pendapat tentang hak penggunaannya. Kelompok yang memiliki anggota lebih banyak menghendaki jadwal lebih luas karena merasa paling berjasa dalam pembangunan fasilitas tersebut.\n\nLangkah yang paling sesuai dengan nilai-nilai Pancasila adalah ....",
+        options: {
+          a: "Mengatur seluruh jadwal berdasarkan jumlah anggota kelompok tanpa menelaah kebutuhan kegiatan.",
+          b: "Menyepakati pembagian penggunaan secara adil melalui dialog yang melibatkan semua kelompok.",
+          c: "Mengutamakan kelompok penyumbang dana utama sebagai pihak yang paling berhak menggunakan gedung.",
+          d: "Memberikan tanggung jawab pengelolaan penuh kepada kelompok masyarakat yang paling dominan."
+        },
+        answer: "b",
+        explanation: "Musyawarah/dialog yang adil dan inklusif mencerminkan nilai Pancasila (kerakyatan dan keadilan sosial)."
+      },
+      {
+        num: 33,
+        text: "Dalam kegiatan kerja bakti perbaikan saluran air Desa Rukun, sebagian warga tidak hadir karena bekerja sebagai buruh lepas yang memperoleh upah harian. Panitia mengusulkan sanksi kepada mereka agar pelaksanaan kegiatan berikutnya lebih tertib.\n\nTindakan Pendamping Desa yang paling mencerminkan semangat gotong royong dan keadilan adalah ....",
+        options: {
+          a: "Meminta warga yang bekerja mengganti kewajiban hadir dengan iuran uang yang telah ditentukan.",
+          b: "Mendukung sanksi yang sama bagi semua warga tanpa mempertimbangkan keadaan ekonomi.",
+          c: "Menghapus kesempatan keterlibatan seluruh buruh harian karena kesulitan menyesuaikan waktu.",
+          d: "Memfasilitasi jadwal alternatif serta bentuk bantuan sukarela berdasarkan kemampuan warga."
+        },
+        answer: "d",
+        explanation: "Menyesuaikan bentuk partisipasi dan waktu secara adil menghargai kondisi ekonomi warga pekerja harian."
+      },
+      {
+        num: 34,
+        text: "Pemerintah Desa Gotong Royong mengadakan kegiatan pembangunan saluran drainase secara swadaya. Sejumlah buruh harian dari keluarga miskin tidak dapat hadir karena pada waktu yang sama harus bekerja untuk memenuhi kebutuhan hidup. Beberapa pemuka masyarakat meminta agar warga yang absen dikenai denda.\n\nSaran pendamping yang paling sesuai dengan nilai Pancasila adalah ....",
+        options: {
+          a: "Mewajibkan keluarga yang tidak hadir mengganti kehadiran dengan pembayaran uang tertentu.",
+          b: "Mengeluarkan seluruh keluarga miskin dari kegiatan sosial tanpa menyediakan pilihan keterlibatan.",
+          c: "Menawarkan pilihan waktu dan bentuk kontribusi sukarela yang menyesuaikan kemampuan warga.",
+          d: "Menetapkan denda bagi seluruh warga yang tidak hadir untuk menjaga kedisiplinan bersama."
+        },
+        answer: "c",
+        explanation: "Kontribusi sukarela yang proporsional dengan kemampuan warga menjaga keadilan sosial dan solidaritas."
+      },
+      {
+        num: 35,
+        text: "Pemerintah desa akan membangun gedung serbaguna yang digunakan untuk kegiatan adat, pendidikan, dan sosial. Dua kelompok masyarakat berbeda pendapat mengenai penggunaan gedung tersebut. Kelompok terbesar meminta hak penggunaan lebih banyak karena merasa paling berkontribusi dalam pembangunan.\n\nKeputusan yang paling sesuai dengan nilai-nilai Pancasila adalah ....",
+        options: {
+          a: "Menyerahkan pengelolaan gedung sepenuhnya kepada kelompok yang memiliki anggota terbanyak.",
+          b: "Membagi jadwal penggunaan berdasarkan ukuran kelompok tanpa mempertimbangkan kebutuhan.",
+          c: "Menetapkan aturan penggunaan yang adil melalui musyawarah dengan seluruh kelompok warga.",
+          d: "Memberikan hak penggunaan lebih besar kepada kelompok penyumbang dana paling banyak."
+        },
+        answer: "c",
+        explanation: "Keputusan bersama melalui musyawarah menghasilkan aturan yang adil bagi seluruh warga."
+      },
+      {
+        num: 36,
+        text: "Pemerintah Desa Harmoni akan menyelenggarakan kegiatan gotong royong pembangunan fasilitas umum. Namun, jadwal kegiatan bertepatan dengan hari ibadah salah satu kelompok agama di desa. Sebagian warga meminta agar jadwal tetap dilaksanakan karena kelompok tersebut merupakan minoritas.\n\nSebagai Pendamping Desa, tindakan yang paling mencerminkan sila pertama Pancasila adalah ....",
+        options: {
+          a: "Membebaskan kelompok minoritas dari seluruh kewajiban pembangunan desa.",
+          b: "Meminta kelompok minoritas mengikuti jadwal sebagai bentuk solidaritas desa.",
+          c: "Memfasilitasi penyesuaian jadwal agar seluruh kelompok agama dapat berpartisipasi.",
+          d: "Mempertahankan jadwal kegiatan karena telah disetujui oleh kelompok mayoritas."
+        },
+        answer: "c",
+        explanation: "Menghormati kebebasan beribadah dan mencari waktu alternatif yang inklusif mencerminkan Sila ke-1."
+      },
+      {
+        num: 37,
+        text: "Pemerintah Desa Rukun merencanakan kerja bakti untuk membangun fasilitas pelayanan masyarakat. Setelah jadwal diumumkan, diketahui bahwa kegiatan tersebut bersamaan dengan waktu ibadah suatu komunitas keagamaan yang jumlah anggotanya relatif sedikit. Sejumlah warga menghendaki kegiatan tetap berlangsung karena jadwal telah didukung mayoritas penduduk.\n\nSebagai Pendamping Desa, langkah yang paling sesuai dengan sila pertama Pancasila adalah ....",
+        options: {
+          a: "Mengarahkan kelompok minoritas untuk mengikuti keputusan jadwal sebagai wujud kebersamaan.",
+          b: "Mempertahankan waktu kegiatan berdasarkan persetujuan sebagian besar masyarakat desa.",
+          c: "Mengupayakan kesepakatan jadwal yang menghormati ibadah dan memungkinkan partisipasi semua warga.",
+          d: "Mengizinkan kelompok minoritas tidak terlibat dalam seluruh kegiatan pembangunan bersama."
+        },
+        answer: "c",
+        explanation: "Kesepakatan jadwal yang menghormati ibadah menjaga kerukunan dan hak beragama seluruh warga."
+      },
+      {
+        num: 38,
+        text: "Pemerintah kabupaten meminta Desa Mandiri melaksanakan program pengelolaan lingkungan yang sebelumnya menjadi tanggung jawab kabupaten. Namun, pemerintah desa belum memperoleh kejelasan mengenai penugasan, kewenangan, maupun pendanaannya.\n\nLangkah yang paling tepat sesuai prinsip hubungan pemerintahan pusat, daerah, dan desa adalah ....",
+        options: {
+          a: "Menyerahkan pengelolaan program kepada masyarakat tanpa keputusan pemerintah desa.",
+          b: "Menolak seluruh program dari pemerintah kabupaten karena desa memiliki kewenangan sendiri.",
+          c: "Meminta kejelasan dasar kewenangan, mekanisme penugasan, dan dukungan pendanaannya.",
+          d: "Melaksanakan seluruh kegiatan dengan Dana Desa tanpa memeriksa dasar penugasannya."
+        },
+        answer: "c",
+        explanation: "Penugasan urusan pemerintahan dari supra-desa harus jelas dasar hukum, kewenangan, dan pendanaannya."
+      },
+      {
+        num: 39,
+        text: "Sekelompok tokoh masyarakat menyatakan bahwa pengakuan konstitusional terhadap masyarakat hukum adat memberikan hak kepada desa adat untuk menetapkan seluruh aturan pemerintahan secara bebas tanpa memperhatikan hukum nasional.\n\nSebagai Pendamping Desa, penjelasan yang paling tepat berdasarkan UUD 1945 adalah ....",
+        options: {
+          a: "Desa adat mempunyai kewenangan penuh yang tidak dapat dibatasi pemerintah daerah.",
+          b: "Seluruh kewenangan desa adat harus ditetapkan langsung oleh pemerintah pusat.",
+          c: "Pengakuan masyarakat adat menjadikan desa memiliki kedudukan setara dengan provinsi.",
+          d: "Negara mengakui hak masyarakat adat sepanjang sesuai konstitusi dan ketentuan hukum."
+        },
+        answer: "d",
+        explanation: "Sesuai Pasal 18B ayat (2) UUD 1945, pengakuan kesatuan masyarakat hukum adat berlaku sepanjang masih hidup, sesuai perkembangan masyarakat, dan dalam prinsip NKRI."
+      },
+      {
+        num: 40,
+        text: "Pemerintah Desa Makmur berencana menyusun Peraturan Desa yang melarang seluruh pedagang dari luar desa berjualan di pasar desa. Tujuannya untuk melindungi pedagang setempat, tetapi aturan tersebut berpotensi menimbulkan diskriminasi dan bertentangan dengan ketentuan yang lebih tinggi.\n\nSikap pendamping yang paling tepat adalah ....",
+        options: {
+          a: "Mendukung larangan tersebut karena desa bebas mengatur seluruh kegiatan ekonominya.",
+          b: "Mengusulkan agar larangan tetap berlaku selama memberikan keuntungan bagi penduduk desa.",
+          c: "Memfasilitasi peninjauan rancangan aturan agar selaras dengan hukum dan hak warga.",
+          d: "Meminta pemerintah desa menetapkan aturan sebelum mendapat masukan masyarakat luar."
+        },
+        answer: "c",
+        explanation: "Perdes tidak boleh bertentangan dengan peraturan yang lebih tinggi dan kepentingan umum/keadilan."
+      },
+      {
+        num: 41,
+        text: "Pemerintah Desa Niaga sedang membahas rancangan Peraturan Desa yang melarang pedagang dari wilayah lain berjualan di pasar desa. Larangan tersebut dimaksudkan untuk melindungi usaha penduduk setempat, tetapi berpotensi membatasi hak pedagang berdasarkan asal tempat tinggal.\n\nSaran pendamping yang paling sesuai dengan prinsip negara hukum adalah ....",
+        options: {
+          a: "Mempertahankan ketentuan larangan sepanjang pedagang lokal memperoleh keuntungan ekonomi.",
+          b: "Mengupayakan peninjauan rancangan agar tidak diskriminatif dan tidak bertentangan dengan hukum.",
+          c: "Mendukung larangan karena pemerintah desa bebas menentukan seluruh kebijakan perdagangan lokal.",
+          d: "Mempercepat penetapan aturan sebelum pedagang dari luar desa memberikan tanggapan resmi."
+        },
+        answer: "b",
+        explanation: "Prinsip negara hukum menuntut regulasi yang tidak diskriminatif dan selaras dengan aturan perundang-undangan."
+      },
+      {
+        num: 43,
+        text: "Warga Desa Tunas melaporkan kepada BPD adanya ketidaksesuaian pembangunan saluran air dengan dokumen rencana kegiatan. Dalam rapat, beberapa anggota BPD ingin mengelola sendiri kelanjutan pembangunan karena menilai pemerintah desa kurang teliti.\n\nTindakan yang paling tepat berdasarkan fungsi BPD adalah ....",
+        options: {
+          a: "Meminta penjelasan pemerintah desa serta mengawasi tindak lanjut atas laporan masyarakat.",
+          b: "Menghentikan seluruh kegiatan APB Desa berdasarkan keputusan sepihak pengurus BPD.",
+          c: "Menggantikan tim pembangunan dan menentukan langsung seluruh kebutuhan pekerjaan.",
+          d: "Memilih pelaksana proyek baru melalui keputusan internal tanpa proses pemerintah desa."
+        },
+        answer: "a",
+        explanation: "BPD menjalankan fungsi pengawasan kinerja kepala desa dan menampung/menyalurkan aspirasi masyarakat, bukan mengambil alih pelaksanaan teknis."
+      },
+      {
+        num: 44,
+        text: "Pemerintah Desa Persatuan mengadakan Musyawarah Desa menggunakan satu bahasa lokal. Warga yang berasal dari daerah lain ternyata tidak memahami sebagian besar pembahasan dan tidak mampu menyampaikan usulan secara efektif.\n\nSebagai fasilitator, langkah yang paling tepat adalah ....",
+        options: {
+          a: "Menggunakan bahasa lokal saja karena mempertahankan tradisi harus didahulukan dalam seluruh forum.",
+          b: "Memisahkan penduduk pendatang ke forum tersendiri tanpa mengintegrasikan hasil pembahasan mereka.",
+          c: "Mengupayakan komunikasi dalam bahasa yang dapat dipahami peserta disertai penjelasan yang diperlukan.",
+          d: "Menyerahkan seluruh aspirasi pendatang kepada pemuka masyarakat asli agar pertemuan lebih singkat."
+        },
+        answer: "c",
+        explanation: "Fasilitasi inklusif memastikan seluruh peserta memahami materi dan dapat berpartisipasi aktif."
+      },
+      {
+        num: 45,
+        text: "Sebuah desa yang berada di wilayah perbatasan negara memiliki akses jalan terbatas, pelayanan pendidikan yang kurang memadai, dan kegiatan ekonomi yang belum berkembang. Sebagian pemuda mulai meninggalkan desa karena kesulitan memperoleh pekerjaan.\n\nDalam perspektif menjaga keutuhan NKRI, strategi pembangunan yang paling tepat adalah ....",
+        options: {
+          a: "Memperkuat layanan dasar, ekonomi lokal, dan partisipasi warga melalui koordinasi pemerintah.",
+          b: "Membatasi seluruh mobilitas penduduk desa untuk mencegah perpindahan tenaga kerja muda.",
+          c: "Menyerahkan semua persoalan perbatasan kepada aparat keamanan tanpa keterlibatan warga.",
+          d: "Mengutamakan kegiatan seremonial kebangsaan tanpa memperbaiki pelayanan dasar masyarakat."
+        },
+        answer: "a",
+        explanation: "Kesejahteraan, pelayanan dasar, dan ekonomi lokal memperkuat ketahanan wilayah dan keutuhan NKRI."
+      },
+      {
+        num: 46,
+        text: "Sebuah pesan berantai menuduh pemerintah Desa Damai memberikan bantuan lebih banyak kepada kelompok keagamaan tertentu yang dianggap dekat dengan kepala desa. Belum ada bukti yang memastikan tuduhan tersebut, tetapi penyebarannya telah menimbulkan ketegangan antarwarga.\n\nTindakan yang paling sesuai dengan upaya pemeliharaan kerukunan adalah ....",
+        options: {
+          a: "Membatasi seluruh informasi bantuan agar masyarakat tidak membicarakan pembagian bantuan.",
+          b: "Melakukan verifikasi informasi dan dialog berbasis bukti agar tidak timbul konflik sosial.",
+          c: "Membiarkan kabar menyebar karena penilaian kebenarannya sepenuhnya menjadi tanggung jawab warga.",
+          d: "Meminta kelompok yang menjadi sasaran tuduhan mengembalikan sebagian bantuan sebelum pemeriksaan."
+        },
+        answer: "b",
+        explanation: "Klarifikasi/verifikasi berbasis fakta dan dialog terbuka meredam hoaks serta menjaga kerukunan sosial."
+      },
+      {
+        num: 47,
+        text: "Pemerintah Desa Nusantara Baru akan mengadakan festival seni dan tradisi. Desa tersebut memiliki penduduk dari tiga kelompok etnis, tetapi panitia merencanakan seluruh penampilan hanya berasal dari kelompok terbesar dengan alasan lebih mencerminkan budaya mayoritas.\n\nRekomendasi pendamping yang paling tepat adalah ....",
+        options: {
+          a: "Memusatkan kegiatan pada tradisi kelompok terbesar agar identitas desa tampak lebih seragam.",
+          b: "Memberikan keputusan penuh kepada tokoh masyarakat kelompok mayoritas sebagai penyelenggara.",
+          c: "Menghentikan penyelenggaraan festival karena keberagaman berisiko menimbulkan persaingan budaya.",
+          d: "Mengusulkan susunan acara yang mewadahi keberagaman budaya melalui kesepakatan bersama."
+        },
+        answer: "d",
+        explanation: "Merangkul keberagaman etnis secara setara memperkuat persatuan dan kekayaan budaya desa."
+      },
+      {
+        num: 48,
+        text: "Sebuah desa di kawasan perbatasan Indonesia mengalami keterbatasan jaringan transportasi, sarana pendidikan, dan lapangan kerja. Sebagian pemuda meninggalkan wilayah tersebut karena tidak menemukan kesempatan ekonomi yang memadai.\n\nStrategi pembangunan yang paling mendukung ketahanan wilayah dan persatuan NKRI adalah ....",
+        options: {
+          a: "Memperbanyak peringatan hari kebangsaan tanpa memperbaiki layanan dan kebutuhan dasar masyarakat.",
+          b: "Meningkatkan pelayanan publik, peluang ekonomi, dan keterlibatan warga melalui koordinasi lintas pemerintah.",
+          c: "Membatasi perpindahan seluruh pemuda agar jumlah penduduk usia produktif tidak terus berkurang.",
+          d: "Menyerahkan tanggung jawab pembangunan perbatasan hanya kepada aparat penjaga keamanan wilayah."
+        },
+        answer: "b",
+        explanation: "Penguatan layanan publik, ekonomi, dan kolaborasi lintas pemerintahan menopang wilayah perbatasan."
+      },
+      {
+        num: 49,
+        text: "Di Desa Harmoni beredar unggahan media sosial yang menuduh bahwa warga dari kelompok agama tertentu memperoleh bantuan lebih besar karena memiliki kedekatan dengan kepala desa. Kebenaran informasi tersebut belum diperiksa, tetapi sejumlah warga mulai saling menyalahkan dan hubungan sosial memburuk.\n\nLangkah pendamping yang paling tepat untuk menjaga persatuan masyarakat adalah ....",
+        options: {
+          a: "Membiarkan seluruh informasi beredar karena warga mempunyai kebebasan menyampaikan pendapat.",
+          b: "Menyarankan pemerintah desa menutup semua akses informasi bantuan agar perdebatan segera berhenti.",
+          c: "Meminta kelompok yang dituduh memperoleh bantuan lebih besar memberikan penggantian kepada warga lain.",
+          d: "Memeriksa data penerima bantuan dan memfasilitasi penjelasan terbuka untuk meredakan prasangka."
+        },
+        answer: "d",
+        explanation: "Pemeriksaan data faktual dan komunikasi terbuka/transparan meredakan prasangka dan konflik."
+      },
+      {
+        num: 50,
+        text: "Pendamping Desa menemukan bahwa laporan realisasi pembangunan jalan menyebutkan panjang pekerjaan 500 meter. Namun, hasil pengukuran lapangan menunjukkan panjang jalan yang selesai hanya 420 meter. Kepala desa meminta pendamping menyetujui laporan tersebut karena sisa pekerjaan akan diselesaikan kemudian.\n\nTindakan yang paling tepat adalah ....",
+        options: {
+          a: "Mengabaikan selisih volume karena pelaksanaan pembangunan masih memberikan manfaat.",
+          b: "Meminta koreksi laporan berdasarkan hasil pengukuran dan mendorong penyelesaian kekurangan.",
+          c: "Menandatangani laporan dengan catatan lisan bahwa masih terdapat pekerjaan yang tersisa.",
+          d: "Menyetujui laporan karena kepala desa telah berjanji menyelesaikan kekurangan pekerjaan."
+        },
+        answer: "b",
+        explanation: "Laporan harus sesuai realisasi fisik aktual di lapangan dan kekurangan pekerjaan ditindaklanjuti."
+      },
+      {
+        num: 51,
+        text: "Seorang Pendamping Desa memperoleh bukti awal mengenai dugaan penyimpangan penggunaan Dana Desa. Namun, pihak yang diduga terlibat merupakan tokoh masyarakat yang memiliki hubungan baik dengan pendamping. Beberapa warga meminta agar persoalan tersebut diselesaikan secara tertutup demi menjaga nama baik desa.\n\nLangkah yang paling mencerminkan integritas dan tanggung jawab kebangsaan adalah ....",
+        options: {
+          a: "Menyimpan seluruh bukti dan menghentikan pemeriksaan agar hubungan sosial tetap terjaga.",
+          b: "Menyebarkan identitas pihak yang diduga terlibat melalui media sosial sebelum klarifikasi.",
+          c: "Mendokumentasikan temuan dan melaporkannya melalui mekanisme pengawasan yang berwenang.",
+          d: "Mengabaikan dugaan penyimpangan apabila pelaku bersedia memberikan bantuan kepada warga."
+        },
+        answer: "c",
+        explanation: "Integritas menuntut objektivitas, dokumentasi bukti, dan pelaporan melalui jalur pengawasan resmi."
+      },
+      {
+        num: 52,
+        text: "Dalam pembangunan fasilitas desa, seorang Pendamping Desa mendapat tugas memberikan masukan atas kelayakan penawaran beberapa penyedia bahan bangunan. Salah satu calon penyedia ternyata adalah saudara kandung pendamping tersebut.\n\nTindakan yang paling tepat dalam mengelola konflik kepentingan adalah ....",
+        options: {
+          a: "Mengungkapkan hubungan kekerabatan dan tidak terlibat dalam penilaian penyedia yang terkait.",
+          b: "Meminta saudara kandung memberikan potongan harga sebagai bukti persaingan pengadaan yang sehat.",
+          c: "Melanjutkan penilaian karena hubungan keluarga tidak selalu menyebabkan keputusan tidak objektif.",
+          d: "Menyerahkan tugas penilaian kepada anggota keluarga lainnya yang mempunyai pengalaman usaha."
+        },
+        answer: "a",
+        explanation: "Deklarasi konflik kepentingan (disclosure) dan menarik diri dari penilaian menjaga objektivitas dan tata kelola yang bersih."
+      },
+      {
+        num: 53,
+        text: "Menjelang pemilihan kepala desa, seorang calon menghubungi Pendamping Desa dan meminta kesediaannya menjadi bagian dari tim pemenangan. Calon tersebut juga ingin memanfaatkan kegiatan rutin kelompok tani yang didampingi TPP untuk memperkenalkan program kampanyenya. Sebagai alasan, calon menyampaikan bahwa dirinya selama ini mendukung pemberdayaan masyarakat.\n\nSikap pendamping yang paling tepat adalah ....",
+        options: {
+          a: "Menolak permintaan dan menjaga agar jabatan serta kegiatan pendampingan tidak dimanfaatkan untuk kampanye.",
+          b: "Mendukung calon tersebut karena sebelumnya memiliki kontribusi terhadap pembangunan masyarakat.",
+          c: "Membantu kegiatan kampanye sepanjang tidak menggunakan anggaran yang berasal dari Dana Desa.",
+          d: "Mengikuti kegiatan kampanye seluruh calon sebagai bentuk upaya menjaga hubungan yang seimbang."
+        },
+        answer: "a",
+        explanation: "TPP wajib menjaga netralitas politik dan memastikan forum/kegiatan pendampingan tidak ditunggangi kampanye."
+      },
+      {
+        num: 54,
+        text: "Dalam laporan pelaksanaan pembangunan Jalan Desa Berkarya tercantum bahwa pekerjaan sepanjang 480 meter telah selesai. Setelah dilakukan pengukuran di lapangan, panjang jalan yang benar-benar telah dikerjakan baru mencapai 400 meter. Kepala desa meminta pendamping menerima laporan tersebut karena kekurangan pekerjaan akan diselesaikan pada kesempatan berikutnya.\n\nSebagai Pendamping Desa, tindakan yang paling tepat adalah ....",
+        options: {
+          a: "Menyetujui laporan sesuai angka rencana karena pemerintah desa telah menjanjikan penyelesaian.",
+          b: "Menandatangani dokumen realisasi dengan memberikan catatan lisan mengenai sisa pekerjaan.",
+          c: "Mendorong perbaikan laporan sesuai volume aktual serta tindak lanjut penyelesaian pekerjaan.",
+          d: "Mengabaikan ketidaksesuaian volume karena sebagian besar pembangunan sudah bermanfaat."
+        },
+        answer: "c",
+        explanation: "Pelaporan harus akurat sesuai volume riil di lapangan dan disertai tindak lanjut penyelesaian."
+      },
+      {
+        num: 57,
+        text: "Dalam kegiatan pembinaan aparatur desa pada tahun 2026, bahan pelatihan masih menggunakan PP Nomor 43 Tahun 2014 beserta perubahannya sebagai dasar utama pelaksanaan UU Desa. Pendamping mengetahui bahwa pemerintah telah memberlakukan PP Nomor 16 Tahun 2026 sebagai peraturan penggantinya.\n\nTindakan yang paling tepat adalah ....",
+        options: {
+          a: "Menggunakan kedua PP sebagai aturan utama tanpa melakukan pemeriksaan status hukum.",
+          b: "Mengabaikan seluruh PP karena ketentuan pelaksanaan cukup ditafsirkan langsung dari UU Desa.",
+          c: "Mempertahankan PP sebelumnya karena telah digunakan dalam penyelenggaraan desa bertahun-tahun.",
+          d: "Memutakhirkan materi berdasarkan PP terbaru dengan memperhatikan ketentuan peralihannya."
+        },
+        answer: "d",
+        explanation: "Materi pendampingan harus diperbarui mengikuti regulasi terbaru beserta ketentuan peralihannya."
+      },
+      {
+        num: 58,
+        text: "Seorang kepala desa dilantik setelah memenangkan pemilihan pada tahun 2026. Dalam rapat perangkat desa, muncul pendapat bahwa ketentuan masa jabatan enam tahun dengan kesempatan menjabat sebanyak tiga periode masih berlaku. Pendapat lain menyatakan tidak ada pembatasan jumlah periode apabila masyarakat terus memilih kepala desa tersebut.\n\nBerdasarkan UU Desa yang telah mengalami perubahan, ketentuan umumnya adalah ....",
+        options: {
+          a: "Kepala desa menjabat delapan tahun dan dapat dipilih tanpa batas jumlah periode.",
+          b: "Kepala desa menjabat enam tahun dan dapat dipilih paling banyak tiga periode.",
+          c: "Kepala desa menjabat delapan tahun dengan batas paling banyak dua periode jabatan.",
+          d: "Kepala desa menjabat lima tahun dengan batas paling banyak dua periode jabatan."
+        },
+        answer: "c",
+        explanation: "Berdasarkan perubahan UU Desa (UU No. 3 Tahun 2024), masa jabatan kepala desa adalah 8 tahun paling banyak 2 periode."
+      },
+      {
+        num: 65,
+        text: "Penugasan Kewenangan dari Pemerintah Kabupaten\nPemerintah kabupaten menugaskan Desa Makmur melaksanakan program pendataan dan pelayanan tertentu yang merupakan urusan pemerintah kabupaten. Pemerintah desa diminta menggunakan seluruh anggaran Dana Desa reguler untuk membiayai penugasan tersebut, tanpa dukungan pendanaan dari kabupaten.\n\nRekomendasi yang paling sesuai dengan pembagian kewenangan adalah ....",
+        options: {
+          a: "Menolak semua kegiatan kabupaten karena pemerintah desa tidak boleh menerima penugasan.",
+          b: "Mengalihkan seluruh Dana Desa karena penugasan pemerintah kabupaten selalu wajib didahulukan.",
+          c: "Memastikan penugasan yang sah disertai pendanaan dari APBD sesuai kewenangan pemberi tugas.",
+          d: "Melaksanakan kegiatan menggunakan iuran masyarakat tanpa memasukkannya dalam APB Desa."
+        },
+        answer: "c",
+        explanation: "Urusan/penugasan dari kabupaten perlu kejelasan dasar hukum dan dukungan pendanaan yang sesuai."
+      },
+      {
+        num: 67,
+        text: "Dalam kegiatan monitoring, Pendamping Desa menemukan bahwa beberapa transaksi penerimaan dan pengeluaran belum dicatat dalam buku kas umum. Pemerintah Desa Mandiri juga tidak menyiapkan laporan berkala pelaksanaan APB Desa karena beranggapan bahwa pertanggungjawaban cukup dilakukan pada akhir tahun.\n\nLangkah pendamping yang paling sesuai dengan regulasi adalah ....",
+        options: {
+          a: "Mendorong Kaur Keuangan menertibkan pembukuan serta kepala desa menyampaikan laporan berkala.",
+          b: "Mengambil alih pencatatan transaksi agar seluruh administrasi keuangan desa segera terselesaikan.",
+          c: "Menyarankan laporan disusun berdasarkan perkiraan apabila dokumen transaksi belum tersedia.",
+          d: "Menunda pencatatan sampai akhir tahun agar seluruh bukti transaksi dapat dikumpulkan sekaligus."
+        },
+        answer: "a",
+        explanation: "Penatausahaan keuangan dilakukan oleh perangkat berwenang (Kaur Keuangan) dan pelaporan berkala wajib dipenuhi."
+      },
+      {
+        num: 74,
+        text: "Desa Sejahtera akan menyelenggarakan Musyawarah Desa pada Juni 2026 untuk menyusun RKP Desa Tahun 2027. Akan tetapi, undangan hanya diberikan kepada kepala dusun dan tokoh masyarakat laki-laki. Perempuan, keluarga miskin, serta penyandang disabilitas tidak dilibatkan dalam pembahasan.\n\nSebagai Pendamping Desa, tindakan yang paling tepat adalah ....",
+        options: {
+          a: "Membatasi pertemuan pada pemerintah desa agar proses penyusunan rencana berlangsung lebih efisien.",
+          b: "Melanjutkan pembahasan karena tokoh masyarakat dianggap mampu menyampaikan seluruh aspirasi warga.",
+          c: "Meminta kelompok yang tidak diundang menerima keputusan karena kebutuhannya telah diketahui.",
+          d: "Memperluas keterwakilan dan memastikan kelompok rentan dapat berpartisipasi dalam musyawarah."
+        },
+        answer: "d",
+        explanation: "Perencanaan partisipatif mewajibkan keterlibatan unsur masyarakat termasuk perempuan, keluarga miskin, dan kelompok rentan."
+      },
+      {
+        num: 85,
+        text: "Tata Kelola dan Kemandirian BUM Desa\nBUM Desa Sejahtera telah berbadan hukum dan menjalankan usaha penyewaan alat pertanian. Karena usaha mulai menghasilkan keuntungan, kepala desa meminta agar seluruh penerimaan usaha diserahkan langsung kepadanya untuk dikelola bersama anggaran pemerintah desa. Direktur BUM Desa menyatakan bahwa kegiatan usaha harus dikelola sesuai mekanisme organisasi BUM Desa.\n\nSebagai Pendamping Desa, sikap yang paling tepat adalah ....",
+        options: {
+          a: "Mendukung kepala desa karena seluruh penerimaan BUM Desa merupakan kas pemerintah desa.",
+          b: "Menegaskan pemisahan organisasi BUM Desa dan pemerintah desa serta tata kelola yang akuntabel.",
+          c: "Membenarkan penggunaan penerimaan usaha secara langsung selama disetujui oleh penasihat.",
+          d: "Menyarankan direktur menyerahkan pengelolaan seluruh usaha kepada bendahara pemerintah desa."
+        },
+        answer: "b",
+        explanation: "BUM Desa memiliki tata kelola usaha terpisah dari kas/administrasi rutin pemerintah desa, dengan pertanggungjawaban sesuai ketentuan."
+      },
+      {
+        num: 86,
+        text: "Desa Sejahtera telah memiliki Kader Pemberdayaan Masyarakat Desa, tetapi keterlibatan kader selama ini terbatas pada kegiatan yang diselenggarakan pemerintah desa. Para kader belum mempunyai pembagian tanggung jawab yang jelas dan belum memahami kontribusi mereka dalam proses perencanaan, pemantauan pembangunan, maupun pemberdayaan masyarakat.\n\nSebagai Pendamping Desa, strategi yang paling tepat adalah ....",
+        options: {
+          a: "Meminta seluruh kader tidak melakukan kegiatan masyarakat sebelum memperoleh perintah kepala desa.",
+          b: "Memfasilitasi pelatihan kader, pembagian tugas, dan keterlibatan mereka dalam seluruh tahapan pembangunan.",
+          c: "Mengalihkan fungsi kader kepada perangkat desa agar seluruh kegiatan dapat dikendalikan secara terpusat.",
+          d: "Membatasi peran kader pada pekerjaan pembangunan fisik yang membutuhkan tambahan tenaga masyarakat."
+        },
+        answer: "b",
+        explanation: "KPMD berperan dalam siklus perencanaan, pelaksanaan, pemantauan, dan pemberdayaan sehingga perlu penguatan kapasitas dan peran."
+      },
+      {
+        num: 87,
+        text: "Pemerintah Desa Berkarya melaksanakan diskusi kegiatan pemberdayaan usaha. Dalam pembahasan, seorang pemuka masyarakat mendominasi hampir seluruh percakapan. Perempuan dan peserta muda enggan mengemukakan gagasan karena merasa pengalaman mereka lebih terbatas.\n\nLangkah fasilitasi yang paling sesuai adalah ....",
+        options: {
+          a: "Mengutamakan penjelasan tokoh masyarakat karena mempunyai pengalaman lebih panjang daripada peserta lain.",
+          b: "Menutup pembahasan setelah tokoh masyarakat menyampaikan usulan agar waktu diskusi tidak bertambah.",
+          c: "Membagi kesempatan berbicara secara adil dan mengajukan pertanyaan khusus kepada peserta yang pasif.",
+          d: "Mengarahkan perempuan serta pemuda menyampaikan pendapat melalui tokoh yang mendominasi pertemuan."
+        },
+        answer: "c",
+        explanation: "Fasilitator mendorong kesempatan bicara yang berimbang agar aspirasi perempuan dan pemuda terdengar."
+      },
+      {
+        num: 88,
+        text: "Di Desa Maju Bersama sejumlah KPMD telah dibentuk, tetapi kegiatan mereka belum berjalan efektif. Sebagian besar kader hanya dipanggil ketika ada acara pemerintah desa, sedangkan fungsi penggerak partisipasi, pengawasan pembangunan, dan pemberdayaan ekonomi belum terlaksana.\n\nSebagai Pendamping Desa, tindakan paling tepat adalah ....",
+        options: {
+          a: "Memanfaatkan kader hanya ketika terdapat kegiatan fisik yang membutuhkan tenaga tambahan.",
+          b: "Mengembangkan kapasitas kader, menyepakati pembagian peran, dan mendorong keterlibatan berkelanjutan.",
+          c: "Mengarahkan kader menunggu keputusan kepala desa sebelum berkomunikasi dengan kelompok masyarakat.",
+          d: "Meminta perangkat desa mengambil alih seluruh tugas kader agar program lebih mudah dikoordinasikan."
+        },
+        answer: "b",
+        explanation: "Penguatan kapasitas, pembagian peran, dan pendampingan berkelanjutan mengaktifkan fungsi KPMD."
+      },
+      {
+        num: 89,
+        text: "Dalam persiapan Musyawarah Desa, pemerintah Desa Harapan mengumumkan kegiatan melalui media sosial dan papan informasi kantor. Warga miskin di wilayah terpencil tidak memperoleh informasi karena sebagian tidak menggunakan telepon pintar dan jarang berkunjung ke pusat desa. Usulan mereka akhirnya tidak tercantum dalam rancangan RKP Desa.\n\nStrategi PLD yang paling sesuai dengan prinsip partisipasi inklusif adalah ....",
+        options: {
+          a: "Menganggap undangan telah memadai karena pemerintah desa sudah menggunakan saluran informasi resmi.",
+          b: "Melakukan kunjungan atau pertemuan penjangkauan untuk menghimpun aspirasi kelompok rentan.",
+          c: "Menyerahkan penyusunan seluruh kebutuhan keluarga miskin kepada kepala dusun tanpa berdialog langsung.",
+          d: "Melanjutkan penyusunan program tanpa tambahan usulan karena jadwal penyampaian informasi telah selesai."
+        },
+        answer: "b",
+        explanation: "Penjangkauan langsung membantu kelompok rentan/terpencil menyampaikan kebutuhan sebelum penetapan rencana."
+      },
+      {
+        num: 90,
+        text: "Warga Desa Lestari mengajukan keluhan terhadap aktivitas peternakan yang menghasilkan bau dan limbah di dekat rumah penduduk. Kelompok peternak menegaskan bahwa usaha tersebut menopang perekonomian keluarga. Kedua kelompok kemudian meminta pendamping memfasilitasi penyelesaian agar konflik tidak semakin meluas.\n\nTindakan Pendamping Desa yang paling sesuai dengan prinsip mediasi adalah ....",
+        options: {
+          a: "Memerintahkan seluruh kandang dipindahkan tanpa menilai kondisi usaha serta kemungkinan perbaikannya.",
+          b: "Meminta keputusan diambil semata-mata berdasarkan jumlah dukungan masing-masing kelompok.",
+          c: "Mendukung kelompok peternak karena kegiatan produksi memberikan penghasilan kepada masyarakat.",
+          d: "Mempertemukan kedua pihak, memverifikasi gangguan, dan menyusun kesepakatan pengelolaan limbah."
+        },
+        answer: "d",
+        explanation: "Mediasi yang konstruktif mencari solusi win-win: menjaga usaha warga sekaligus mengatasi dampak lingkungan."
+      },
+      {
+        num: 93,
+        text: "Seorang PLD di Desa Harapan mengalami kesulitan ketika membantu pemerintah desa menyusun dokumen kerja sama dengan desa tetangga. PLD kemudian menghubungi PD yang bertugas pada tingkat kecamatan untuk memperoleh bimbingan. Namun, PD menyatakan bahwa persoalan tersebut sepenuhnya merupakan tugas PLD sehingga tidak perlu meminta dukungan pendamping pada jenjang lainnya.\n\nTindakan PD yang paling sesuai dengan tugas pendampingan adalah ....",
+        options: {
+          a: "Mengambil alih keputusan kerja sama antardesa agar dokumen dapat ditetapkan dalam waktu singkat.",
+          b: "Mengarahkan PLD menyelesaikan seluruh persoalan secara mandiri karena desa mempunyai kewenangan sendiri.",
+          c: "Menyerahkan seluruh penyusunan dokumen kepada kepala desa tanpa memberikan dukungan kepada PLD.",
+          d: "Memberikan arahan teknis dan mentoring serta berkoordinasi dengan TAPM jika membutuhkan dukungan lanjutan."
+        },
+        answer: "d",
+        explanation: "PD membimbing/mendampingi PLD di tingkat kecamatan dan berkoordinasi secara berjenjang dengan TAPM bila diperlukan."
+      },
+      {
+        num: 94,
+        text: "Fungsi Supervisi Tenaga Ahli Pemberdayaan Masyarakat\nDalam evaluasi pendampingan desa, TAPM Kabupaten/Kota menemukan bahwa beberapa PD belum mampu memfasilitasi pengembangan BUM Desa Bersama secara efektif. Sejumlah laporan pendampingan juga belum menunjukkan penyelesaian masalah yang dihadapi masyarakat.\n\nSebagai TAPM, tindakan yang paling sesuai dengan tugas dan fungsi pendampingan adalah ....",
+        options: {
+          a: "Menyerahkan seluruh persoalan kepada pemerintah desa tanpa melakukan tindak lanjut pendampingan.",
+          b: "Menetapkan seluruh keputusan usaha BUM Desa Bersama sebagai pengganti forum musyawarah.",
+          c: "Menggantikan seluruh PD dalam pelaksanaan kegiatan agar target pendampingan segera tercapai.",
+          d: "Melakukan supervisi, mentoring, dan penguatan kapasitas berdasarkan masalah yang ditemukan."
+        },
+        answer: "d",
+        explanation: "TAPM bertugas melakukan supervisi, peningkatan kapasitas, dan pendampingan teknis sesuai temuan evaluasi."
+      },
+      {
+        num: 95,
+        text: "Seorang calon kepala desa meminta kerabatnya yang bekerja sebagai PLD membantu menyampaikan program kampanye pada forum kelompok usaha masyarakat. Calon tersebut berjanji akan memperkuat program pemberdayaan apabila memenangkan pemilihan. PLD mempertimbangkan permintaan itu karena khawatir hubungan keluarganya terganggu apabila menolak.\n\nTindakan paling tepat sesuai kode etik TPP adalah ....",
+        options: {
+          a: "Membantu calon selama kegiatan dilakukan di luar waktu kerja dan tidak menggunakan anggaran desa.",
+          b: "Menjaga netralitas dan menolak memanfaatkan kegiatan pendampingan untuk kepentingan politik calon.",
+          c: "Memberikan ruang kampanye kepada seluruh calon melalui kegiatan resmi agar terlihat tidak berpihak.",
+          d: "Memperkenalkan program calon kepada warga sepanjang tidak menerima kompensasi pribadi."
+        },
+        answer: "b",
+        explanation: "Kode etik TPP menegaskan netralitas dan larangan memanfaatkan posisi maupun forum pendampingan untuk kampanye."
+      },
+      {
+        num: 97,
+        text: "Program pendampingan peningkatan kapasitas usaha di Desa Mandiri menargetkan 75 pelaku UMKM. Setelah seluruh kegiatan berakhir, hanya 48 orang yang menyelesaikan rangkaian pelatihan. Koordinator kegiatan meminta PD melaporkan seluruh 75 peserta telah selesai mengikuti pelatihan agar indikator capaian program dinilai memenuhi target.\n\nTindakan PD yang paling sesuai dengan prinsip integritas dan akuntabilitas adalah ....",
+        options: {
+          a: "Mengikuti permintaan koordinator dengan ketentuan peserta yang kurang diikutkan dalam kegiatan berikutnya.",
+          b: "Menuliskan 75 peserta karena seluruhnya telah ditetapkan sebagai sasaran program sejak awal.",
+          c: "Menyampaikan data 48 peserta secara benar, menjelaskan hambatan, dan menyiapkan rekomendasi perbaikan.",
+          d: "Menahan laporan sampai terdapat persetujuan koordinator untuk mengubah hasil pencatatan peserta."
+        },
+        answer: "c",
+        explanation: "Pelaporan harus menyajikan data faktual apa adanya (48 peserta) beserta analisis kendala dan tindak lanjut."
+      },
+      {
+        num: 98,
+        text: "Batas Kewenangan Pendamping dalam Pengelolaan Keuangan\nKaur Keuangan Desa Makmur sedang sakit dan tidak dapat bertugas selama beberapa hari. Kepala desa kemudian meminta Pendamping Desa menerima uang kegiatan pembangunan, menyimpannya sementara, dan melakukan pembayaran kepada para pekerja agar pelaksanaan proyek tidak terganggu.\n\nSebagai Pendamping Desa, tindakan yang paling sesuai dengan kode etik TPP adalah ....",
+        options: {
+          a: "Menolak menjadi pemegang uang atau juru bayar dan membantu desa mencari solusi administratif yang sah.",
+          b: "Menerima uang sementara dengan persetujuan kepala desa serta mencatat seluruh transaksi pembayaran.",
+          c: "Menyimpan uang dalam rekening pribadi dan mengembalikannya setelah Kaur Keuangan kembali bertugas.",
+          d: "Melakukan pembayaran kepada pekerja dengan disaksikan BPD agar tetap transparan."
+        },
+        answer: "a",
+        explanation: "TPP dilarang memegang, menyimpan, atau membayarkan uang/dana desa; solusi administratif dilakukan sesuai mekanisme pengelolaan keuangan desa."
+      },
+      {
+        num: 99,
+        text: "Kaur Keuangan Desa Sejahtera tidak dapat menjalankan tugas selama beberapa hari karena sakit. Kepala desa kemudian meminta Pendamping Desa menyimpan sementara dana pembayaran pembangunan serta menyerahkan upah kepada pekerja lapangan. Kepala desa menyatakan bahwa permintaan tersebut hanya bersifat sementara agar kegiatan pembangunan tidak terhambat.\n\nSebagai Pendamping Desa, tindakan yang paling sesuai dengan kode etik TPP adalah ....",
+        options: {
+          a: "Menerima titipan uang sepanjang kepala desa memberikan persetujuan dan seluruh pembayaran dicatat.",
+          b: "Membayarkan upah kepada pekerja dengan disaksikan anggota BPD untuk menjaga keterbukaan kegiatan.",
+          c: "Menempatkan uang dalam rekening pribadi sementara sampai Kaur Keuangan kembali melaksanakan tugas.",
+          d: "Menolak menyimpan atau membayarkan uang desa dan membantu mencari penyelesaian administratif yang sah."
+        },
+        answer: "d",
+        explanation: "Pendamping tidak boleh bertindak sebagai pemegang kas atau juru bayar dana desa, termasuk dengan alasan darurat/sementara."
+      },
+      {
+        num: 100,
+        text: "Kewenangan Lokal Berskala Desa\nPemerintah Desa Sumber Air berencana mengelola sarana air minum komunal yang melayani 120 rumah tangga dalam satu desa. Sebagian perangkat berpendapat bahwa semua pelayanan air minum merupakan kewenangan pemerintah kabupaten sehingga desa tidak boleh mengelolanya.\n\nLangkah yang paling tepat adalah ....",
+        options: {
+          a: "Menghentikan rencana karena seluruh pelayanan air minum merupakan urusan pemerintah pusat.",
+          b: "Menyerahkan seluruh pembiayaan dan pengelolaan sarana kepada perusahaan swasta setempat.",
+          c: "Memastikan kewenangan lokal desa dan merencanakan pengelolaan sarana secara partisipatif.",
+          d: "Membangun fasilitas tanpa memasukkannya dalam perencanaan dan penganggaran desa."
+        },
+        answer: "c",
+        explanation: "Pengelolaan sarana air minum berskala lokal desa dapat menjadi kewenangan lokal berskala desa dan direncanakan secara partisipatif."
+      }
+    ];
+
+    let currentIndex = 0;
+    let answers = {};
+    let flagged = {};
+    let remainingSeconds = 60 * 60;
+    let timerInterval = null;
+
+    const timerEl = document.getElementById("timer");
+    const qNumberEl = document.getElementById("qNumber");
+    const qSavedStatusEl = document.getElementById("qSavedStatus");
+    const qTextEl = document.getElementById("qText");
+    const optionsContainerEl = document.getElementById("optionsContainer");
+    const navGridEl = document.getElementById("navGrid");
+    const answeredCountEl = document.getElementById("answeredCount");
+    const totalCountEl = document.getElementById("totalCount");
+    const flagBtn = document.getElementById("flagBtn");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerEl.textContent = `Sisa Waktu: ${formatTime(remainingSeconds)}`;
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          remainingSeconds = 0;
+          clearInterval(timerInterval);
+          submitExam();
+        }
+        timerEl.textContent = `Sisa Waktu: ${formatTime(remainingSeconds)}`;
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const selected = answers[q.num];
+      const isFlagged = !!flagged[q.num];
+
+      qNumberEl.textContent = `Soal ${q.num}`;
+      qSavedStatusEl.textContent = selected ? ` • Jawaban tersimpan (${selected.toUpperCase()})` : " • Belum dijawab";
+      qTextEl.textContent = q.text;
+      flagBtn.textContent = isFlagged ? "Hapus Tanda" : "Tandai Soal";
+
+      optionsContainerEl.innerHTML = "";
+      Object.entries(q.options).forEach(([key, labelText]) => {
+        const label = document.createElement("label");
+        label.className = `option-item ${selected === key ? "selected" : ""}`;
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q_${q.num}`;
+        input.value = key;
+        input.checked = selected === key;
+        input.addEventListener("change", () => {
+          answers[q.num] = key;
+          renderQuestion();
+          renderNavGrid();
+        });
+
+        const span = document.createElement("span");
+        span.textContent = `${key}. ${labelText}`;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        optionsContainerEl.appendChild(label);
+      });
+
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").disabled = currentIndex === QUESTIONS.length - 1;
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      totalCountEl.textContent = QUESTIONS.length;
+      answeredCountEl.textContent = Object.keys(answers).length;
+
+      navGridEl.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn";
+        if (answers[q.num]) btn.classList.add("answered");
+        if (flagged[q.num]) btn.classList.add("flagged");
+        if (idx === currentIndex) btn.classList.add("current");
+        btn.textContent = q.num;
+        btn.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+        });
+        navGridEl.appendChild(btn);
+      });
+    }
+
+    function submitExam() {
+      clearInterval(timerInterval);
+      let correct = 0;
+      const reviewContainer = document.getElementById("reviewContainer");
+      reviewContainer.innerHTML = "";
+
+      QUESTIONS.forEach((q) => {
+        const userAns = answers[q.num] || null;
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correct++;
+
+        const div = document.createElement("div");
+        div.className = `review-item ${isCorrect ? "correct" : "wrong"}`;
+
+        const statusBadge = isCorrect
+          ? `<span class="tag-ok">Benar</span>`
+          : `<span class="tag-bad">${userAns ? "Salah" : "Tidak Dijawab"}</span>`;
+
+        const userAnsText = userAns ? `${userAns}. ${q.options[userAns]}` : "—";
+        const rightAnsText = `${q.answer}. ${q.options[q.answer]}`;
+
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Soal ${q.num}</strong>
+            ${statusBadge}
+          </div>
+          <div style="white-space:pre-line; margin-bottom:10px;">${q.text}</div>
+          <div style="font-size:0.92rem;"><strong>Jawaban Anda:</strong> ${userAnsText}</div>
+          <div style="font-size:0.92rem; color:var(--success);"><strong>Kunci Jawaban:</strong> ${rightAnsText}</div>
+          <div class="explanation"><strong>Pembahasan:</strong> ${q.explanation}</div>
+        `;
+        reviewContainer.appendChild(div);
+      });
+
+      const wrong = QUESTIONS.length - correct;
+      const percent = Math.round((correct / QUESTIONS.length) * 1000) / 10;
+
+      document.getElementById("scorePercent").textContent = `${percent}%`;
+      document.getElementById("correctCount").textContent = correct;
+      document.getElementById("wrongCount").textContent = wrong;
+      document.getElementById("totalQuestionsStat").textContent = QUESTIONS.length;
+
+      document.getElementById("examView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetSimulation() {
+      answers = {};
+      flagged = {};
+      currentIndex = 0;
+      remainingSeconds = 60 * 60;
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+      renderQuestion();
+      startTimer();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      const q = QUESTIONS[currentIndex];
+      delete answers[q.num];
+      renderQuestion();
+    });
+
+    flagBtn.addEventListener("click", () => {
+      const q = QUESTIONS[currentIndex];
+      flagged[q.num] = !flagged[q.num];
+      renderQuestion();
+    });
+
+    document.getElementById("finishBtn").addEventListener("click", submitExam);
+    document.getElementById("restartBtn").addEventListener("click", resetSimulation);
+    document.getElementById("resetFromResultBtn").addEventListener("click", resetSimulation);
+    document.getElementById("backToExamBtn").addEventListener("click", () => {
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("examView").classList.remove("hidden");
+      startTimer();
+    });
+
+    renderQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
